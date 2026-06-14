@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="川西奇境">
+<meta name="theme-color" content="#0e1015">
+<title>川西奇境・雪山彩林仙境遊 15天 · 互動行程</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --bg:#0e1015; --panel:#161922; --panel2:#1d212d; --line:#2a2f3d;
+  --text:#e9e7e0; --muted:#9aa0ad; --gold:#d9a94c; --red:#c84b4b;
+  --green:#5fb878; --blue:#5b9bd5; --shadow:0 6px 24px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body.light{--bg:#f3f1ea;--panel:#ffffff;--panel2:#f1eee5;--line:#d9d4c7;--text:#272419;--muted:#6f6c61;--gold:#a8851f;--red:#b13a3a;--green:#2e7d4f;--blue:#2a6db5;--shadow:0 4px 16px rgba(0,0,0,.10)}
+body.light .notice{background:#faf3df;border-color:#e2cf9a;color:#6b5618}
+body.light #legend{background:rgba(255,255,255,.92)}
+body.light .thumb{background:linear-gradient(135deg,#e7e2d2,#f1eee5)}
+body.light .tab.active{background:linear-gradient(135deg,#f6ecd2,#fffdf6)}
+.tool{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.8rem}
+.tool:hover{border-color:var(--gold)}
+body{background:var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Segoe UI",sans-serif;line-height:1.55}
+header{padding:22px 26px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;justify-content:space-between}
+header h1{font-size:1.35rem;font-weight:700;letter-spacing:.5px}
+header h1 span{color:var(--gold)}
+header .sub{color:var(--muted);font-size:.85rem}
+#tabs{display:flex;gap:8px;padding:14px 26px;flex-wrap:wrap;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1000}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:.88rem;transition:.15s}
+.tab small{display:block;color:var(--muted);font-size:.72rem;margin-top:2px}
+.tab:hover{border-color:var(--gold)}
+.tab.active{background:linear-gradient(135deg,#2a2417,#1d212d);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.tab.active small{color:var(--gold)}
+#addBtn{margin-left:auto;background:var(--gold);color:#1a1405;border:none;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:.88rem}
+#addBtn:hover{filter:brightness(1.1)}
+main{display:grid;grid-template-columns:minmax(390px,46%) 1fr;gap:0;height:calc(100vh - 128px)}
+#left{overflow-y:auto;padding:18px 20px 60px 26px}
+#mapWrap{position:relative;border-left:1px solid var(--line)}
+#map{height:100%;width:100%;background:#0e1015}
+
+/* Map Dark Mode Filter */
+body:not(.light) .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+.dayHead{margin-bottom:14px}
+.dayHead h2{font-size:1.12rem;color:var(--gold)}
+.dayHead .meta{color:var(--muted);font-size:.84rem;margin-top:3px}
+.notice{background:#241d10;border:1px solid #4d3c17;border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:.82rem;margin:10px 0;color:#e6d3a3}
+.budget{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:.8rem;color:var(--green);margin-top:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--gold)}
+.card.focus{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.cardTop{display:flex;gap:0}
+.thumb{width:118px;min-height:118px;flex-shrink:0;background:linear-gradient(135deg,#23283a,#161922);display:flex;align-items:center;justify-content:center;font-size:2rem;position:relative;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.cbody{padding:12px 14px;flex:1;min-width:0}
+.crow1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.num{background:var(--gold);color:#1a1405;font-weight:800;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;flex-shrink:0}
+.ctime{color:var(--gold);font-weight:700;font-size:.85rem}
+.cname{font-weight:700;font-size:.98rem}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tag{font-size:.74rem;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.tag.price{color:var(--green);border-color:#2c4435}
+.tag.hours{color:var(--blue);border-color:#2c3a4a}
+.tag.alert{color:#e8b54a;border-color:#5a4517}
+.cdesc{color:var(--muted);font-size:.82rem;margin-top:7px}
+.sees{margin-top:8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.sees b{font-size:.76rem;color:var(--gold)}
+.sees ul{margin:4px 0 0 16px}
+.sees li{font-size:.78rem;color:var(--muted);margin:2px 0}
+.clinks{margin-top:7px;font-size:.78rem}
+.clinks a{color:var(--blue);text-decoration:none;margin-right:12px}
+.clinks a:hover{text-decoration:underline}
+.delBtn{float:right;background:none;border:1px solid var(--red);color:var(--red);border-radius:6px;font-size:.72rem;padding:2px 8px;cursor:pointer}
+.leg{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 10px;color:var(--muted);font-size:.8rem}
+.leg .dotline{display:flex;flex-direction:column;align-items:center;width:22px}
+.leg .dotline i{display:block;width:2px;height:26px;background:repeating-linear-gradient(var(--line) 0 4px,transparent 4px 8px)}
+.leg .mico{font-size:1rem}
+.leg a{color:var(--blue);text-decoration:none}
+.leg a:hover{text-decoration:underline}
+.leg .alt{color:var(--muted);font-size:.76rem;margin-top:2px;opacity:.85}
+
+/* modals */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:3000}
+.modal-overlay.open{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(480px,92vw);padding:22px;box-shadow:var(--shadow)}
+.mbox h3{color:var(--gold);margin-bottom:4px}
+.mbox p.hint{color:var(--muted);font-size:.8rem;margin-bottom:14px}
+.mbox label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+.mbox input,.mbox select,.mbox textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 10px;font-size:.9rem;font-family:inherit;resize:vertical}
+.mbox input:focus,.mbox select:focus,.mbox textarea:focus{outline:none;border-color:var(--gold)}
+.mrow{display:flex;gap:10px;align-items:center;}
+.mrow>div{flex:1}
+.mActions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+.mActions button{border-radius:8px;padding:9px 18px;cursor:pointer;font-size:.88rem;border:1px solid var(--line)}
+#mCancel{background:none;color:var(--muted)}
+#mSave{background:var(--gold);color:#1a1405;font-weight:700;border:none}
+#mStatus{font-size:.8rem;color:var(--blue);margin-top:10px;min-height:18px}
+.leaflet-container{font:inherit}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel2);color:var(--text);box-shadow:var(--shadow)}
+.leaflet-popup-content{font-size:.85rem;margin:10px 12px}
+.numIcon{background:var(--gold);color:#1a1405;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #fff3;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.numIcon.food{background:var(--red);color:#fff}
+.numIcon.hotel{background:var(--blue);color:#fff}
+.numIcon.flight{background:#7752d5;color:#fff}
+.globalIcon{color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#legend{position:absolute;bottom:14px;left:14px;z-index:900;background:rgba(22,25,34,.92);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.74rem;color:var(--muted)}
+#legend b{color:var(--text)}
+
+/* PDF Table styling */
+.pdf-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; color: var(--text); margin-top: 10px; }
+.pdf-table th, .pdf-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+.pdf-table th { background: var(--panel); color: var(--gold); font-weight: bold; white-space: nowrap; }
+.pdf-table tr:nth-child(even) { background: rgba(0,0,0,0.15); }
+body.light .pdf-table th { background: #e7e2d2; color: #a8851f; }
+body.light .pdf-table tr:nth-child(even) { background: rgba(0,0,0,0.03); }
+
+/* Google Translate specific styling to fit header */
+.goog-te-gadget-simple { background-color: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: 8px !important; padding: 4px 8px !important; }
+.goog-te-gadget-simple span { color: var(--text) !important; font-family: inherit !important; }
+.goog-te-gadget-icon { display: none !important; }
+
+@media(max-width:900px){
+  main{display:block;height:auto}
+  #left{height:auto;max-height:none}
+  #mapWrap{height:55vh;border-left:none;border-top:1px solid var(--line)}
+}
+@media(max-width:600px){
+  header{padding:12px 14px 8px;gap:8px}
+  header h1{font-size:1.02rem}
+  header .sub{font-size:.76rem}
+  #tabs{padding:10px 12px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tab{flex-shrink:0;padding:8px 11px;font-size:.82rem}
+  #addBtn{flex-shrink:0;margin-left:4px}
+  #left{padding:12px 12px 30px}
+  .thumb{width:86px;min-height:86px;font-size:1.5rem}
+  .cbody{padding:10px 11px}
+  .cname{font-size:.92rem}
+  .delBtn{padding:4px 9px;font-size:.76rem}
+  #mapWrap{height:62vh}
+  .mbox{max-height:88vh;overflow-y:auto;padding:16px}
+  .mrow{flex-direction:column;gap:0;align-items:stretch;}
+  #legend{font-size:.66rem;padding:6px 9px;max-width:78%}
+  .pdf-table th, .pdf-table td { padding: 6px 8px; font-size: 0.75rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>川西奇境 15天 <span>雪山彩林仙境</span> · 互動行程</h1>
+    <div class="sub">10月16日出發｜四姑娘山 · 稻城亞丁 · 海螺溝 · 中路藏寨</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span class="sub" style="margin-right:10px;">台灣領隊: 莊正威 | 大陸導遊: 陳斌</span>
+    <button class="tool" id="themeBtn">☀️ 日間模式</button>
+    <button class="tool" id="expBtn">⬇ 匯出</button>
+    <button class="tool" id="impBtn">⬆ 匯入</button>
+    <button class="tool" id="origBtn" style="border-color:var(--blue); color:var(--blue);">📄 原始檔案</button>
+    <div id="google_translate_element"></div>
+    <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+  </div>
+</header>
+
+<div id="tabs"></div>
+
+<main>
+  <div id="left"></div>
+  <div id="mapWrap">
+    <div id="map"></div>
+    <div id="legend"><b>圖例</b> ● 金=景點 ● 紅=餐廳 ● 藍=酒店/起點 — 實線=車程 - - 虛線=航班/長途</div>
+  </div>
+</main>
+
+<div id="modal" class="modal-overlay">
+  <div class="mbox">
+    <h3>＋ 新增活動 / 景點</h3>
+    <p class="hint">輸入名稱後自動從 OpenStreetMap 取得座標、從維基百科抓取簡介與圖片。新增項目儲存在本機瀏覽器，可用右上「⬇ 匯出」備份、換裝置後「⬆ 匯入」還原。</p>
+    <div class="mrow">
+      <div><label>加入哪一天</label><select id="fDay"></select></div>
+      <div>
+        <label>時間</label>
+        <div style="display:flex;gap:4px;align-items:center;">
+          <select id="fHour"></select><span>:</span><select id="fMin"></select>
+        </div>
+      </div>
+    </div>
+    <div id="advFields">
+    <label>名稱（中文較易搜尋）</label>
+    <input id="fName" placeholder="景點 / 餐廳 / 地點名稱">
+    <div class="mrow">
+      <div><label>類型</label><select id="fType"><option value="sight">景點</option><option value="food">餐飲</option><option value="hotel">酒店住宿</option><option value="other">其他</option></select></div>
+      <div><label>官網 / 網址（選填）</label><input id="fUrl" placeholder="https://..."></div>
+    </div>
+    <div class="mrow">
+      <div><label>建議停留（選填）</label><input id="fDur" placeholder="例：1.5 小時"></div>
+      <div><label>門票/費用（選填）</label><input id="fFee" placeholder="例：¥20；免費可留空"></div>
+    </div>
+    <label>必看亮點（選填，每行一項）</label>
+    <textarea id="fSees" rows="3" placeholder="例：鐘樓大鐘
+胡同門墩與門樓"></textarea>
+    <label>營業時間/備註（選填）</label>
+    <input id="fNote" placeholder="例：09:00–17:00，週一閉館">
+    </div>
+    <div id="mStatus"></div>
+    <div class="mActions">
+      <button id="mReset" style="display:none;background:none;color:var(--red);border:1px solid var(--red);margin-right:auto">還原預設</button>
+      <button id="mCancel">取消</button>
+      <button id="mSave">查詢並加入</button>
+    </div>
+  </div>
+</div>
+
+<div id="pdfModal" class="modal-overlay">
+  <div class="mbox" style="width: min(900px, 95vw); max-height: 90vh; display: flex; flex-direction: column;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <h3 style="margin:0;">📄 旅行社原始行程資料</h3>
+      <button id="pdfClose" style="background:none;border:none;color:var(--muted);font-size:1.6rem;cursor:pointer;line-height:1;">×</button>
+    </div>
+    <div style="flex:1; overflow-y:auto; background: var(--panel2); padding: 16px; border-radius: 8px;">
+      <h4 style="color:var(--gold); margin-bottom: 10px;">川西奇境・雪山彩林仙境遊十五日</h4>
+      <table class="pdf-table">
+        <thead>
+          <tr><th>天數</th><th>日期/航班</th><th>行程內容</th><th>住宿</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td>10/16 臺北→成都 CA418</td><td>搭乘豪華噴射客機飛往天府之國成都，抵達後專車接送至酒店休息。</td><td>成都凱賓斯基酒店</td></tr>
+          <tr><td>02</td><td>10/17 成都→紅石公園→磨西</td><td>法式天主教堂(磨西老街歷史見證)；紅石公園(冰川遺跡與紅石奇觀)。</td><td>磨西長征酒店(不含溫泉)</td></tr>
+          <tr><td>03</td><td>10/18 磨西古鎮→海螺溝→康定</td><td>海螺溝國家級風景區。搭乘觀光車穿梭原始森林，轉乘索道直上四號營地，遠眺貢嘎山。</td><td>康定格桑花酒店</td></tr>
+          <tr><td>04</td><td>10/19 康定→木格措→新都橋</td><td>木格措風景區(七色海/情人灘)。翻越折多山，抵達新都橋(魚子西日落)。</td><td>新都橋雲頂星空酒店</td></tr>
+          <tr><td>05</td><td>10/20 新都橋→理塘→日瓦</td><td>經雅礱江峽谷、剪子灣山、理塘草原、海子山、桑堆紅草地，抵達香格里拉鎮(日瓦)。</td><td>日瓦智選假日酒店</td></tr>
+          <tr><td>06</td><td>10/21 日瓦→亞丁景區</td><td>亞丁景區(沖古寺、仙乃日神山、洛絨牛場、夏諾多吉與央邁勇神山，可選牛奶海/五色海)。</td><td>日瓦智選假日酒店</td></tr>
+          <tr><td>07</td><td>10/22 亞丁景區→稻城</td><td>二進亞丁景區，遊覽珍珠海(卓瑪拉措)。結束後驅車前往稻城。</td><td>稻城明宇麗雅陽光大酒店</td></tr>
+          <tr><td>08</td><td>10/23 稻城→理塘→新都橋</td><td>穿越海子山、兔兒山、卡子拉山。參觀理塘勒通古鎮(仁康古屋)。返回新都橋。</td><td>新都橋雲頂星空酒店</td></tr>
+          <tr><td>09</td><td>10/24 新都橋→八美→丹巴</td><td>塔公草原(木雅金塔)、八美墨石公園。午後抵達丹巴中路藏寨。</td><td>中路藏寨德吉瓦康酒店</td></tr>
+          <tr><td>10</td><td>10/25 丹巴→馬爾康→古爾溝</td><td>中路藏寨晨光，梭坡碉樓群。途經馬爾康參觀卓克基官寨。傍晚古爾溝泡溫泉。</td><td>古爾溝溫泉山莊</td></tr>
+          <tr><td>11</td><td>10/26 古爾溝→畢棚溝→日隆</td><td>畢棚溝景區探秘，乘坐觀光車深入谷內，穿越原始森林與海子。前往日隆。</td><td>日隆悅山酒店</td></tr>
+          <tr><td>12</td><td>10/27 日隆(四姑娘山)</td><td>遊覽四姑娘山雙橋溝(陰陽谷、五色山等)與長坪溝(千年喇嘛寺、枯樹灘)。</td><td>日隆悅山酒店</td></tr>
+          <tr><td>13</td><td>10/28 日隆→中華熊貓苑→成都</td><td>經貓鼻樑觀景臺俯瞰四姑娘山。參觀臥龍中華熊貓園。午後返回成都。</td><td>成都世茂茂禦酒店</td></tr>
+          <tr><td>14</td><td>10/29 成都一日遊</td><td>金沙遺址、武侯祠、錦裡古街、太古里。</td><td>成都世茂茂禦酒店</td></tr>
+          <tr><td>15</td><td>10/30 成都→桃園 CA417</td><td>寬窄巷子漫步。中午前往機場搭機返回台灣。</td><td>溫暖的家</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'zh-TW',
+      includedLanguages: 'zh-CN,zh-TW,en',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+      autoDisplay: false
+    }, 'google_translate_element');
+  }
+</script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+<script>
+/* ============ DATA ============ */
+const DAYS = [
+{ id:0, date:"10/16", dow:"Day 1", theme:"啟程：TPE - CTU", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 機上餐",
+  notices:[
+    "集合時間：下午15:30，桃園機場第2航站1號團體櫃枱",
+    "航班：CA418 18:10/21:30 (桃園 TPE → 成都 CTU)"
+  ],
+  stops:[
+    {t:"15:30", name:"桃園機場 (TPE) 集合", type:"other", icon:"✈️", coords:[25.0796, 121.2342], wiki:"桃园国际机场", url:"https://www.taoyuan-airport.com", desc:"下午 15:30 集合。搭乘 CA418 航班前往成都天府國際機場。"},
+    {t:"21:30", name:"成都天府國際機場 (TFU) 抵達", type:"other", icon:"🛬", coords:[30.3069, 104.4372], wiki:"成都天府国际机场", desc:"抵達成都，專車接送至酒店。"},
+    {t:"23:55", name:"成都凱賓斯基酒店", type:"hotel", icon:"🏨", coords:[30.6128, 104.0668], url:"https://www.kempinski.com/en/chengdu/hotel-kempinski", desc:"抵達酒店辦理入住，準備迎接精彩川西之旅。"}
+  ]},
+{ id:1, date:"10/17", dow:"Day 2", theme:"成都 → 紅石公園 → 磨西", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(合餐) 晚(合餐)",
+  notices:["今日前往磨西鎮與紅石公園"],
+  stops:[
+    {t:"09:00", name:"出發：成都凱賓斯基酒店", type:"hotel", icon:"🏨", coords:[30.6128, 104.0668], desc:"從昨晚入住的酒店出發。"},
+    {t:"13:30", name:"法式天主教堂 (磨西老街)", type:"sight", icon:"⛪", coords:[29.6450, 102.1120], wiki:"磨西镇", desc:"參觀老街上極具特色的法式天主教堂，見證歷史變遷與文化交融。"},
+    {t:"15:30", name:"紅石公園", type:"sight", icon:"🪨", coords:[29.7000, 102.0500], wiki:"雅家埂", desc:"欣賞河谷中絢麗多變的紅石美景，紅石源自冰川地質變化。"},
+    {t:"18:00", name:"磨西長征酒店", type:"hotel", icon:"🏨", coords:[29.6450, 102.1120], desc:"入住酒店 (海拔2200公尺，不含溫泉)。"}
+  ]},
+{ id:2, date:"10/18", dow:"Day 3", theme:"磨西 → 海螺溝 → 康定", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(合餐) 晚(合餐)",
+  notices:["海螺溝為亞洲海拔最低、規模最大的海洋性冰川區"],
+  stops:[
+    {t:"08:30", name:"出發：磨西長征酒店", type:"hotel", icon:"🏨", coords:[29.6450, 102.1120], desc:"從昨晚入住的酒店出發。"},
+    {t:"09:30", name:"海螺溝國家級風景區", type:"sight", icon:"🏔️", coords:[29.5833, 101.9833], wiki:"海螺沟", url:"https://baike.baidu.com/item/海螺沟", desc:"搭乘觀光車穿梭原始森林，體驗「一山觀四季，十里不同天」。"},
+    {t:"13:00", name:"海螺溝四號營地", type:"sight", icon:"🚠", coords:[29.5600, 101.9600], wiki:"贡嘎山", desc:"轉乘索道直上四號營地，欣賞冰塔林、大冰瀑與冰川舌，遠眺蜀山之王貢嘎山。"},
+    {t:"18:30", name:"康定格桑花酒店", type:"hotel", icon:"🏨", coords:[30.0400, 101.9600], desc:"驅車返回康定並入住酒店 (海拔2400M)。"}
+  ]},
+{ id:3, date:"10/19", dow:"Day 4", theme:"康定 → 木格措 → 新都橋", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(合餐) 晚(合餐)",
+  notices:["翻越海拔4300公尺的折多山埡口"],
+  stops:[
+    {t:"08:30", name:"出發：康定格桑花酒店", type:"hotel", icon:"🏨", coords:[30.0400, 101.9600], desc:"從昨晚入住的酒店出發。"},
+    {t:"10:00", name:"木格措風景區 (康定情歌景區)", type:"sight", icon:"🏞️", coords:[30.1500, 101.8500], wiki:"木格措", url:"https://baike.baidu.com/item/木格措", desc:"遊覽七色海、情人灘與花季杜鵑林。"},
+    {t:"14:30", name:"折多山 (途經)", type:"sight", icon:"⛰️", coords:[30.0800, 101.8000], wiki:"折多山", desc:"翻越折多山，正式進入康巴藏區。"},
+    {t:"16:30", name:"魚子西 (新都橋)", type:"sight", icon:"🌅", coords:[30.0500, 101.5000], wiki:"新都桥镇", desc:"攝影天堂新都橋，續行至魚子西眺望雅拉雪山與折多群峰日落。"},
+    {t:"18:30", name:"新都橋雲頂星空酒店", type:"hotel", icon:"🏨", coords:[30.0550, 101.5100], desc:"入住供氧房酒店 (海拔3300M)。"}
+  ]},
+{ id:4, date:"10/20", dow:"Day 5", theme:"新都橋 → 理塘 → 日瓦", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(理塘魚) 晚(合餐)",
+  notices:["途經世界高城理塘與海子山古冰川遺跡"],
+  stops:[
+    {t:"08:30", name:"出發：新都橋雲頂星空酒店", type:"hotel", icon:"🏨", coords:[30.0550, 101.5100], desc:"從昨晚入住的酒店出發。"},
+    {t:"12:30", name:"理塘草原", type:"sight", icon:"🌾", coords:[29.9900, 100.2700], wiki:"理塘县", desc:"翻越剪子灣山與卡子拉山，抵達世界高城理塘草原。"},
+    {t:"14:30", name:"海子山與兔兒山", type:"sight", icon:"🏔️", coords:[29.3500, 100.1500], wiki:"海子山", desc:"沿途穿越古冰川遺跡群，觀賞兔兒山奇岩異石。"},
+    {t:"16:00", name:"桑堆紅草地", type:"sight", icon:"🍁", coords:[29.2000, 100.0800], wiki:"桑堆乡", desc:"欣賞紅黃交織的紅草地與藏式民居。"},
+    {t:"18:30", name:"日瓦智選假日酒店", type:"hotel", icon:"🏨", coords:[28.5600, 100.3300], desc:"抵達香格里拉鎮 (日瓦) 並入住酒店 (海拔2800M)。"}
+  ]},
+{ id:5, date:"10/21", dow:"Day 6", theme:"日瓦 → 亞丁景區", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(路餐) 晚(犛牛肉湯鍋)",
+  notices:["午餐準備路餐，可選挑戰長線前往牛奶海與五色海"],
+  stops:[
+    {t:"08:30", name:"出發：日瓦智選假日酒店", type:"hotel", icon:"🏨", coords:[28.5600, 100.3300], desc:"從昨晚入住的酒店出發。"},
+    {t:"10:00", name:"沖古寺與仙乃日神山", type:"sight", icon:"🛕", coords:[28.4500, 100.3500], wiki:"亚丁风景区", desc:"搭乘觀光車進入景區，抵達沖古寺仰望仙乃日神山。"},
+    {t:"12:00", name:"洛絨牛場", type:"sight", icon:"🐂", coords:[28.4000, 100.3600], wiki:"亚丁风景区", desc:"遠眺夏諾多吉與央邁勇神山，欣賞雪山草甸畫卷。"},
+    {t:"13:30", name:"牛奶海與五色海 (可選)", type:"sight", icon:"💧", coords:[28.3800, 100.3500], wiki:"亚丁风景区", desc:"高原徒步路線，往返約5-6小時，欣賞高山湖泊絕景。"},
+    {t:"18:30", name:"日瓦智選假日酒店", type:"hotel", icon:"🏨", coords:[28.5600, 100.3300], desc:"搭乘觀光車原路返回，結束神山聖湖對話。"}
+  ]},
+{ id:6, date:"10/22", dow:"Day 7", theme:"亞丁景區二進 → 稻城", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(路餐) 晚(合餐)",
+  notices:["二進亞丁景區，抵達稻城後入住供氧房，建議勿洗澡洗頭"],
+  stops:[
+    {t:"08:30", name:"出發：日瓦智選假日酒店", type:"hotel", icon:"🏨", coords:[28.5600, 100.3300], desc:"從昨晚入住的酒店出發。"},
+    {t:"10:30", name:"珍珠海 (卓瑪拉措)", type:"sight", icon:"🌊", coords:[28.4600, 100.3400], wiki:"亚丁风景区", desc:"步行前往珍珠海，欣賞仙乃日雪山倒影。"},
+    {t:"16:00", name:"稻城明宇麗雅陽光大酒店", type:"hotel", icon:"🏨", coords:[29.0400, 100.3000], url:"https://baike.baidu.com/item/稻城县", desc:"驅車前往稻城，入住高原供氧房酒店 (海拔3800M)。"}
+  ]},
+{ id:7, date:"10/23", dow:"Day 8", theme:"稻城 → 理塘 → 新都橋", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(藏餐) 晚(合餐)",
+  notices:["參觀理塘勒通古鎮"],
+  stops:[
+    {t:"08:30", name:"出發：稻城明宇麗雅陽光大酒店", type:"hotel", icon:"🏨", coords:[29.0400, 100.3000], desc:"從昨晚入住的酒店出發。"},
+    {t:"13:00", name:"勒通古鎮與仁康古屋", type:"sight", icon:"🏘️", coords:[29.9900, 100.2700], wiki:"理塘县", desc:"抵達理塘，參觀中國最大藏寨群落之一的勒通古鎮與七世達賴喇嘛故居仁康古屋。"},
+    {t:"18:30", name:"新都橋雲頂星空酒店", type:"hotel", icon:"🏨", coords:[30.0550, 101.5100], desc:"翻越高爾寺山返回新都橋，入住供氧房酒店。"}
+  ]},
+{ id:8, date:"10/24", dow:"Day 9", theme:"新都橋 → 八美 → 丹巴中路藏寨", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(合餐) 晚(合餐)",
+  notices:["參觀墨石公園與中路藏寨"],
+  stops:[
+    {t:"08:30", name:"出發：新都橋雲頂星空酒店", type:"hotel", icon:"🏨", coords:[30.0550, 101.5100], desc:"從昨晚入住的酒店出發。"},
+    {t:"10:00", name:"塔公草原與木雅金塔", type:"sight", icon:"🌾", coords:[30.1500, 101.5300], wiki:"塔公草原", desc:"漫步塔公草原，參觀木雅金塔，遠眺雅拉雪山。"},
+    {t:"13:00", name:"八美墨石公園", type:"sight", icon:"🪨", coords:[30.3800, 101.5200], wiki:"墨石公园", desc:"欣賞奇幻變色石林，彷如外星世界。"},
+    {t:"17:30", name:"中路藏寨德吉瓦康酒店", type:"hotel", icon:"🏨", coords:[30.8800, 101.8800], wiki:"中路藏寨", desc:"抵達丹巴中路藏寨並入住酒店 (海拔3300M)。"}
+  ]},
+{ id:9, date:"10/25", dow:"Day 10", theme:"丹巴 → 馬爾康 → 古爾溝", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(合餐) 晚(犛牛肉湯鍋)",
+  notices:["入住古爾溝溫泉山莊，可泡溫泉"],
+  stops:[
+    {t:"08:30", name:"出發：中路藏寨德吉瓦康酒店", type:"hotel", icon:"🏨", coords:[30.8800, 101.8800], desc:"從昨晚入住的酒店出發。"},
+    {t:"09:30", name:"梭坡碉樓群", type:"sight", icon:"🗼", coords:[30.8500, 101.8900], wiki:"丹巴古碉群", desc:"欣賞大渡河畔被譽為「千碉之國」的梭坡碉樓群。"},
+    {t:"14:00", name:"卓克基官寨", type:"sight", icon:"🏰", coords:[31.8800, 102.2200], wiki:"卓克基土司官寨", desc:"途經馬爾康，參觀始建於清乾隆年間的土司官寨。"},
+    {t:"17:30", name:"古爾溝溫泉山莊", type:"hotel", icon:"🏨", coords:[31.5400, 102.8200], wiki:"理县", desc:"抵達古爾溝，享受高原溫泉。"}
+  ]},
+{ id:10, date:"10/26", dow:"Day 11", theme:"古爾溝 → 畢棚溝 → 日隆", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(合餐) 晚(合餐)",
+  notices:["遊覽畢棚溝景區"],
+  stops:[
+    {t:"08:30", name:"出發：古爾溝溫泉山莊", type:"hotel", icon:"🏨", coords:[31.5400, 102.8200], desc:"從昨晚入住的酒店出發。"},
+    {t:"10:00", name:"畢棚溝景區", type:"sight", icon:"🌲", coords:[31.2500, 102.8500], wiki:"毕棚沟", url:"https://baike.baidu.com/item/毕棚沟", desc:"乘坐觀光車深入谷內，穿越原始森林、海子與金黃草甸。"},
+    {t:"17:30", name:"日隆悅山酒店", type:"hotel", icon:"🏨", coords:[30.9800, 102.8300], wiki:"四姑娘山镇", desc:"驅車前往日隆鎮入住。"}
+  ]},
+{ id:11, date:"10/27", dow:"Day 12", theme:"日隆 (四姑娘山)", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(合餐) 晚(合餐)",
+  notices:["遊覽四姑娘山雙橋溝與長坪溝"],
+  stops:[
+    {t:"08:30", name:"出發：日隆悅山酒店", type:"hotel", icon:"🏨", coords:[30.9800, 102.8300], desc:"從昨晚入住的酒店出發。"},
+    {t:"09:30", name:"四姑娘山雙橋溝", type:"sight", icon:"🏔️", coords:[31.0500, 102.8000], wiki:"四姑娘山", desc:"遊覽陰陽谷、五色山、人參果坪等壯麗景觀。"},
+    {t:"14:00", name:"四姑娘山長坪溝", type:"sight", icon:"🌲", coords:[31.1000, 102.9000], wiki:"四姑娘山", desc:"參觀千年喇嘛寺，漫步枯樹灘與沙棘林。"},
+    {t:"18:00", name:"日隆悅山酒店", type:"hotel", icon:"🏨", coords:[30.9800, 102.8300], desc:"返回酒店休息。"}
+  ]},
+{ id:12, date:"10/28", dow:"Day 13", theme:"日隆 → 中華熊貓苑 → 成都", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(合餐) 晚(成都火鍋)",
+  notices:["參觀臥龍中華熊貓園"],
+  stops:[
+    {t:"08:30", name:"出發：日隆悅山酒店", type:"hotel", icon:"🏨", coords:[30.9800, 102.8300], desc:"從昨晚入住的酒店出發。"},
+    {t:"09:30", name:"貓鼻樑觀景臺", type:"sight", icon:"📸", coords:[30.9500, 102.8800], wiki:"巴朗山", desc:"俯瞰四姑娘山全景。"},
+    {t:"11:30", name:"臥龍中華熊貓園", type:"sight", icon:"🐼", coords:[31.0200, 103.1800], wiki:"卧龙国家级自然保护区", desc:"近距離觀察大熊貓，體驗自然生態保育。"},
+    {t:"17:30", name:"成都世茂茂禦酒店", type:"hotel", icon:"🏨", coords:[30.6600, 104.0800], desc:"沿成灌高速返回成都並入住。"}
+  ]},
+{ id:13, date:"10/29", dow:"Day 14", theme:"成都一日遊", budget:"住宿: 團費含 | 交通: 團費含 | 餐食: 早(含) 午(小吃) 晚(私房菜)",
+  notices:["遊覽川蜀文化精華"],
+  stops:[
+    {t:"09:00", name:"出發：成都世茂茂禦酒店", type:"hotel", icon:"🏨", coords:[30.6600, 104.0800], desc:"從昨晚入住的酒店出發。"},
+    {t:"10:00", name:"金沙遺址", type:"sight", icon:"🏛️", coords:[30.6800, 104.0100], wiki:"金沙遗址", desc:"探訪古蜀文明遺跡。"},
+    {t:"13:30", name:"武侯祠", type:"sight", icon:"🛕", coords:[30.6400, 104.0400], wiki:"武侯祠", desc:"深入三國文化氛圍。"},
+    {t:"15:30", name:"錦裡古街與太古里", type:"sight", icon:"🏮", coords:[30.6500, 104.0800], wiki:"锦里古街", desc:"體驗老成都生活方式與現代風情。"},
+    {t:"18:30", name:"成都世茂茂禦酒店", type:"hotel", icon:"🏨", coords:[30.6600, 104.0800], desc:"返回酒店。"}
+  ]},
+{ id:14, date:"10/30", dow:"Day 15", theme:"成都返回台北", budget:"住宿: 無 | 交通: 團費含 | 餐食: 早(含) 午(機上餐)",
+  notices:["航班：CA417 14:05/17:10 返回台北"],
+  stops:[
+    {t:"09:00", name:"出發：成都世茂茂禦酒店", type:"hotel", icon:"🏨", coords:[30.6600, 104.0800], desc:"從昨晚入住的酒店出發。"},
+    {t:"09:30", name:"寬窄巷子", type:"sight", icon:"🏘️", coords:[30.6650, 104.0500], wiki:"宽窄巷子", desc:"早晨悠閒漫步寬窄巷，感受老成都記憶。"},
+    {t:"14:05", name:"成都天府國際機場 (TFU) 出發", type:"other", icon:"🛫", coords:[30.3069, 104.4372], wiki:"成都天府国际机场", desc:"搭乘航班 CA417 返回台灣。"},
+    {t:"17:10", name:"桃園機場 (TPE) 抵達", type:"other", icon:"🛬", coords:[25.0796, 121.2342], wiki:"桃园国际机场", desc:"抵達桃園，結束難忘的川西之旅。"}
+  ]}
+];
+
+/* ============ STATE ============ */
+let currentDay = "global";
+let map, layerGroup, baseTile;
+
+const tileUrls = {
+  dark: "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+  light: "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}"
+};
+
+let theme = (function(){try{return localStorage.getItem("cx2025_theme")||"dark"}catch(e){return "dark"}})();
+const imgCache = {};
+const LSKEY = "cx2025_custom_v1";
+let customStops = loadCustom();
+
+function loadCustom(){ try{ return JSON.parse(localStorage.getItem(LSKEY)) || {}; }catch(e){ return {}; } }
+function saveCustom(){ try{ localStorage.setItem(LSKEY, JSON.stringify(customStops)); }catch(e){} }
+
+const LSKEY_OV = "cx2025_overrides_v1";
+let overrides = (function(){try{return JSON.parse(localStorage.getItem(LSKEY_OV))||{}}catch(e){return{}}})();
+function saveOverrides(){ try{localStorage.setItem(LSKEY_OV, JSON.stringify(overrides))}catch(e){} }
+
+const defaultLegs = {};
+DAYS.forEach((dd,di)=>{
+  dd.stops.forEach((s,i)=>{ s.bid = "b"+di+"_"+i; });
+  dd.stops.forEach((s,i)=>{ const n=dd.stops[i+1]; if(n&&s.travel) defaultLegs[s.bid+">"+n.bid]=s.travel; });
+});
+
+function stopsForDay(d){
+  const out = [];
+  DAYS.forEach((dd,di)=>{
+    dd.stops.forEach(s=>{
+      const ov = overrides[s.bid]||{};
+      if(ov.archived) return;
+      const effDay = (ov.day===undefined)?di:ov.day;
+      if(effDay!==d) return;
+      out.push({...s, t:(ov.t||s.t), movedDay:(ov.day!==undefined&&ov.day!==di), retimed:!!ov.t});
+    });
+  });
+  (customStops[d]||[]).forEach(s=>out.push({...s, custom:true}));
+  out.sort((a,b)=> timeKey(a.t)-timeKey(b.t));
+  return out;
+}
+
+function timeKey(t){
+  const m = (t||"").match(/(\d{1,2}):(\d{2})/);
+  return m ? (+m[1])*60+(+m[2]) : 9999;
+}
+
+function haversineKm(a,b){
+  const R=6371, dLa=(b[0]-a[0])*Math.PI/180, dLo=(b[1]-a[1])*Math.PI/180;
+  const la1=a[0]*Math.PI/180, la2=b[0]*Math.PI/180;
+  const h=Math.sin(dLa/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+
+function wgs2gcj(lat,lng){
+  const a=6378245, ee=0.00669342162296594323;
+  const tLat=(x,y)=>{let r=-100+2*x+3*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x)); r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3; r+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3; r+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return r;};
+  const tLng=(x,y)=>{let r=300+x+2*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x)); r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3; r+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3; r+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return r;};
+  const dLat0=tLat(lng-105,lat-35), dLng0=tLng(lng-105,lat-35);
+  const radLat=lat/180*Math.PI; let magic=Math.sin(radLat); magic=1-ee*magic*magic; const sqrtMagic=Math.sqrt(magic);
+  const dLat=(dLat0*180)/((a*(1-ee))/(magic*sqrtMagic)*Math.PI); const dLng=(dLng0*180)/(a/sqrtMagic*Math.cos(radLat)*Math.PI);
+  return [lat+dLat, lng+dLng];
+}
+
+function resolveLeg(a,b){
+  if(!a||!b) return null;
+  if(a.bid && b.bid && defaultLegs[a.bid+">"+b.bid]) return {...defaultLegs[a.bid+">"+b.bid], generated:false};
+  if(!a.coords || !b.coords) return null;
+  const km = haversineKm(a.coords, b.coords);
+  if(km > 800 || a.icon==="✈️" || a.icon==="🛫" || b.icon==="🛬") return {mode:"flight", label:`航班/長途：約 ${km.toFixed(0)} 公里`, mins:Math.round(km/12), generated:true, distance: km};
+  if(km<1.3) return {mode:"walk", label:`自動路段：步行約 ${(km*1000).toFixed(0)} 公尺`, mins:Math.max(3,Math.round(km*13)), generated:true, distance: km};
+  return {mode:"car", label:`自動路段：車程約 ${km.toFixed(1)} 公里`, mins:Math.round(km*1.5+6), generated:true, distance: km};
+}
+
+/* ============ TABS ============ */
+const tabsEl = document.getElementById("tabs");
+function archivedList(){
+  const out = [];
+  DAYS.forEach((dd,di)=>dd.stops.forEach(s=>{ if((overrides[s.bid]||{}).archived) out.push({...s, fromDay:di}); }));
+  return out;
+}
+function buildTabs(){
+  tabsEl.innerHTML = "";
+  
+  const gb = document.createElement("button");
+  gb.className = "tab" + (currentDay==="global" ? " active" : "");
+  gb.innerHTML = `🗺️ 全覽<small>Global View</small>`;
+  gb.onclick = ()=>selectDay("global");
+  tabsEl.appendChild(gb);
+
+  DAYS.forEach((d,i)=>{
+    const b = document.createElement("button");
+    b.className = "tab" + (currentDay===i ? " active" : "");
+    b.innerHTML = `第${i+1}天 · ${d.date}<small>${d.theme.split(" · ")[0]}</small>`;
+    b.onclick = ()=>selectDay(i);
+    tabsEl.appendChild(b);
+  });
+  
+  const n = archivedList().length;
+  if(n > 0 || currentDay==="arch") {
+    const ab = document.createElement("button");
+    ab.className = "tab" + (currentDay==="arch" ? " active" : "");
+    ab.innerHTML = `🗂 封存<small>${n} 個項目</small>`;
+    ab.onclick = ()=>selectDay("arch");
+    tabsEl.appendChild(ab);
+  }
+  
+  const addBtn = document.createElement("button");
+  addBtn.id = "addBtn"; addBtn.textContent = "＋ 新增活動";
+  addBtn.onclick = ()=>{ editCid = null; editBid = null; clearForm(); openModal(false); };
+  tabsEl.appendChild(addBtn);
+}
+
+/* ============ RENDER LOGIC ============ */
+function selectDay(i){
+  currentDay = i;
+  buildTabs();
+  if(currentDay === "global"){
+      renderGlobalList();
+      renderGlobalMap();
+  } else if (currentDay === "arch") {
+      renderArchive();
+      renderMap(); 
+  } else {
+      renderList(); 
+      renderMap();
+  }
+}
+
+function renderGlobalList() {
+    const left = document.getElementById("left");
+    
+    let allStops = [];
+    DAYS.forEach((d, i) => { allStops = allStops.concat(stopsForDay(i)); });
+    
+    let gKm = 0, aKm = 0;
+    for(let i=0; i<allStops.length-1; i++){
+        const a = allStops[i], b = allStops[i+1];
+        if(a.coords && b.coords) {
+            const km = haversineKm(a.coords, b.coords);
+            if(km > 800 || a.icon==="✈️" || a.icon==="🛫" || b.icon==="🛬") {
+                aKm += km;
+            } else {
+                gKm += km;
+            }
+        }
+    }
+    
+    let html = `<div class="dayHead">
+      <h2>🗺️ 15天深度全景路線總覽</h2>
+      <div class="meta">顏色標記對應行程各天分佈。</div>
+      <div class="budget" style="margin-top:12px;">✈️ 飛行總里程：約 ${aKm.toFixed(0)} km (${(aKm*0.621371).toFixed(0)} mi)</div>
+      <div class="budget" style="margin-left:6px;">🚐 陸路總里程：約 ${gKm.toFixed(0)} km (${(gKm*0.621371).toFixed(0)} mi)</div>
+    </div>`;
+    
+    DAYS.forEach((d, i) => {
+        const hue = (i * 360 / 15) % 360;
+        const color = `hsl(${hue}, 70%, 50%)`;
+        html += `<div class="card" onclick="selectDay(${i})" style="border-left: 6px solid ${color};">
+            <div class="cbody">
+                <div class="crow1">
+                    <span class="num" style="background:${color}; color:#fff;">Day ${i+1}</span>
+                    <span class="cname">${d.date} - ${d.theme}</span>
+                </div>
+                <div class="cdesc" style="margin-top:6px;">包含：${stopsForDay(i).map(s=>s.name).join("、")}</div>
+            </div>
+        </div>`;
+    });
+    left.innerHTML = html;
+    left.scrollTop = 0;
+}
+
+function renderGlobalMap() {
+    layerGroup.clearLayers();
+    const allPts = [];
+    
+    DAYS.forEach((d, i) => {
+        const hue = (i * 360 / 15) % 360;
+        const color = `hsl(${hue}, 75%, 45%)`;
+        const stops = stopsForDay(i);
+        const dayPts = [];
+        
+        stops.forEach((s) => {
+            if(!s.coords) return;
+            allPts.push(s.coords);
+            dayPts.push(s.coords);
+            
+            const icon = L.divIcon({
+                className:"", 
+                html:`<div class="globalIcon" style="background:${color}; width:24px; height:24px;">${i+1}</div>`, 
+                iconSize:[24,24], 
+                iconAnchor:[12,12]
+            });
+            
+            L.marker(s.coords, {icon}).addTo(layerGroup).bindPopup(`<b>Day ${i+1}</b><br>${s.name}`);
+        });
+        
+        if(dayPts.length > 1){
+            L.polyline(dayPts, {color: color, weight: 3, opacity: 0.8, dashArray: "4 6"}).addTo(layerGroup);
+        }
+    });
+    
+    if(allPts.length > 1){
+        map.fitBounds(L.latLngBounds(allPts).pad(0.1));
+    }
+}
+
+function archiveBuiltin(bid){ overrides[bid] = {...(overrides[bid]||{}), archived:true}; saveOverrides(); selectDay(currentDay); }
+function restoreBuiltin(bid){ const ov = overrides[bid]; if(ov){ delete ov.archived; if(!ov.t && ov.day===undefined) delete overrides[bid]; } saveOverrides(); selectDay(currentDay); }
+
+function renderList(){
+  const d = DAYS[currentDay];
+  const stops = stopsForDay(currentDay);
+  const left = document.getElementById("left");
+  
+  let dailyGroundKm = 0;
+  for(let i=0; i<stops.length-1; i++){
+      const a = stops[i], b = stops[i+1];
+      if(a.coords && b.coords) {
+          const km = haversineKm(a.coords, b.coords);
+          if(km <= 800 && a.icon!=="✈️" && a.icon!=="🛫" && b.icon!=="🛬") {
+              dailyGroundKm += km;
+          }
+      }
+  }
+  
+  let html = `<div class="dayHead">
+    <h2>第${currentDay+1}天 · ${d.dow} (${d.date})</h2>
+    <div class="meta">${d.theme}</div>
+    <div class="budget">💰 單日預估：${d.budget}</div>
+    <div class="budget" style="margin-left:6px;">🚗 陸路里程：約 ${dailyGroundKm.toFixed(1)} km (${(dailyGroundKm*0.621371).toFixed(1)} mi)</div>
+  </div>`;
+  if(d.notices) d.notices.forEach(n=> html += `<div class="notice">${n}</div>`);
+
+  stops.forEach((s,idx)=>{
+    const cls = s.type==="food"?"food":(s.type==="hotel"?"hotel":(s.icon==="✈️"||s.icon==="🛫"||s.icon==="🛬"?"flight":""));
+    const amap = `https://www.amap.com/search?query=${encodeURIComponent(s.name)}`;
+    const gmap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+" 四川")}`;
+    html += `<div class="card" id="card${idx}" onclick="focusStop(${idx})">
+      <div class="cardTop">
+        <div class="thumb" id="thumb${idx}">${s.icon||"📍"}</div>
+        <div class="cbody">
+          ${s.custom
+            ?`<span style="float:right;display:inline-flex;gap:6px"><button class="delBtn" style="border-color:var(--blue);color:var(--blue)" onclick="event.stopPropagation();editCustom('${s.cid}')">✎ 編輯</button><button class="delBtn" onclick="event.stopPropagation();removeCustom('${s.cid}')">刪除</button></span>`
+            :`<span style="float:right;display:inline-flex;gap:6px"><button class="delBtn" style="border-color:var(--blue);color:var(--blue)" onclick="event.stopPropagation();editBuiltin('${s.bid}')">✎ 時間/日</button><button class="delBtn" onclick="event.stopPropagation();archiveBuiltin('${s.bid}')">🗂 封存</button></span>`}
+          <div class="crow1"><span class="num ${cls}">${idx+1}</span>
+            <span class="ctime">${s.t||""}</span><span class="cname">${s.name}</span></div>
+          <div class="tagrow">
+            ${s.hours?`<span class="tag hours">🕐 ${s.hours}</span>`:""}
+            ${s.price?`<span class="tag price">💴 ${s.price}</span>`:""}
+            ${s.dur?`<span class="tag">⏱ 建議停留 ${s.dur}</span>`:""}
+            ${(s.movedDay||s.retimed)?`<span class="tag" style="color:var(--gold);border-color:#5a4517">📌 已調整${s.movedDay?"（移日）":""}</span>`:""}
+            ${s.alert?`<span class="tag alert">⚠️ ${s.alert}</span>`:""}
+          </div>
+          <div class="cdesc">${s.desc||""}</div>
+          ${s.sees?`<div class="sees"><b>🔎 必看亮點</b><ul>${s.sees.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+          <div class="clinks">
+            <a href="${amap}" target="_blank" onclick="event.stopPropagation()">高德地圖</a>
+            <a href="${gmap}" target="_blank" onclick="event.stopPropagation()">Google 地圖</a>
+            ${s.url?`<a href="${s.url}" target="_blank" onclick="event.stopPropagation()">${s.urlLabel||"參考網址"}</a>`:""}
+            ${(!s.url&&s.wiki)?`<a href="https://zh.wikipedia.org/wiki/${encodeURIComponent(s.wiki)}" target="_blank" onclick="event.stopPropagation()">維基介紹</a>`:""}
+          </div>
+        </div>
+      </div>
+    </div>`;
+    const lg = resolveLeg(s, stops[idx+1]);
+    if(lg){
+      const M = {metro:"🚇",walk:"🚶",bus:"🚌",car:"🚗",flight:"✈️"};
+      const nxt = stops[idx+1];
+      const gmode = {metro:"transit",bus:"transit",walk:"walking",car:"driving",flight:"flights"}[lg.mode]||"driving";
+      const dirLink = nxt ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(s.name+" 四川")}&destination=${encodeURIComponent(nxt.name+" 四川")}&travelmode=${gmode}` : null;
+      let amapLink = null;
+      if(nxt && s.coords && nxt.coords && lg.mode!=="flight"){
+        const aMode = {metro:"bus",bus:"bus",walk:"walk",car:"car"}[lg.mode]||"car";
+        const f = wgs2gcj(s.coords[0], s.coords[1]), t = wgs2gcj(nxt.coords[0], nxt.coords[1]);
+        amapLink = `https://uri.amap.com/navigation?from=${f[1].toFixed(6)},${f[0].toFixed(6)},${encodeURIComponent(s.name)}&to=${t[1].toFixed(6)},${t[0].toFixed(6)},${encodeURIComponent(nxt.name)}&mode=${aMode}&callnative=1`;
+      }
+      const a = lg.alt;
+      html += `<div class="leg"><span class="dotline"><i></i></span>
+        <div>
+          <div><span class="mico">${lg.generated?"🧭":""}${M[lg.mode]||"➡️"}</span> ${lg.label} · 約 ${lg.mins} 分鐘${amapLink?` · <a href="${amapLink}" target="_blank">高德路線</a>`:""}${dirLink?` · <a href="${dirLink}" target="_blank">Google路線</a>`:""}</div>
+          ${a?`<div class="alt">🔁 備用：${M[a.mode]||"➡️"} ${a.label} · 約 ${a.mins} 分鐘${a.link?` · <a href="${a.link}" target="_blank">${a.linkLabel||"連結"}</a>`:""}</div>`:""}
+        </div></div>`;
+    }
+  });
+  left.innerHTML = html;
+  left.scrollTop = 0;
+  stops.forEach((s,idx)=> loadImage(s, idx));
+}
+
+function renderArchive(){
+  const left = document.getElementById("left");
+  const items = archivedList();
+  let html = `<div class="dayHead"><h2>🗂 封存的景點</h2><div class="meta">已自行程移除的內建推薦項目——隨時可「↩ 還原」放回原本日期</div></div>`;
+  if(!items.length) html += `<div class="notice">目前沒有封存項目。在任一內建景點卡片右上點「🗂 封存」即可暫時移出行程。</div>`;
+  items.forEach((s,idx)=>{
+    html += `<div class="card" id="card${idx}" onclick="focusStop(${idx})">
+      <div class="cardTop">
+        <div class="thumb" id="thumb${idx}">${s.icon||"📍"}</div>
+        <div class="cbody">
+          <button class="delBtn" style="float:right;border-color:var(--green);color:var(--green)" onclick="event.stopPropagation();restoreBuiltin('${s.bid}')">↩ 還原</button>
+          <div class="crow1"><span class="cname">${s.name}</span></div>
+          <div class="tagrow">
+            <span class="tag">原排程：第${s.fromDay+1}天 ${DAYS[s.fromDay].date}（${s.t||"—"}）</span>
+            ${s.price?`<span class="tag price">💴 ${s.price}</span>`:""}
+            ${s.hours?`<span class="tag hours">🕐 ${s.hours}</span>`:""}
+          </div>
+          <div class="cdesc">${s.desc||""}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  left.innerHTML = html;
+  left.scrollTop = 0;
+  items.forEach((s,idx)=> loadImage(s, idx));
+}
+
+async function loadImage(s, idx){
+  if(!s.wiki && !s.imgUrl) return;
+  const key = s.imgUrl || s.wiki;
+  if(imgCache[key]===false) return;
+  let src = s.imgUrl || imgCache[key];
+  if(!src){
+    try{
+      const r = await fetch(`https://zh.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(s.wiki)}`);
+      if(!r.ok) throw 0;
+      const j = await r.json();
+      src = (j.thumbnail&&j.thumbnail.source)||(j.originalimage&&j.originalimage.source);
+      if(!src) throw 0;
+      imgCache[key]=src;
+    }catch(e){ imgCache[key]=false; return; }
+  }
+  const el = document.getElementById("thumb"+idx);
+  if(el){
+    const img = new Image();
+    img.onload = ()=>{ el.innerHTML=""; el.appendChild(img); };
+    img.src = src;
+  }
+}
+
+function initMap(){
+  map = L.map("map",{zoomControl:true}).setView([30.6586, 104.0648],6);
+  baseTile = L.tileLayer(tileUrls[theme],{
+    attribution:'© AutoNavi', subdomains:["1","2","3","4"], maxZoom:19
+  }).addTo(map);
+  layerGroup = L.layerGroup().addTo(map);
+}
+
+function renderMap(){
+  if(currentDay === "global") {
+      renderGlobalMap();
+      return;
+  }
+  layerGroup.clearLayers();
+  const isArch = currentDay==="arch";
+  const stops = isArch ? archivedList() : stopsForDay(currentDay);
+  const pts = [];
+  stops.forEach((s,idx)=>{
+    if(!s.coords) return;
+    pts.push({s, idx});
+    const cls = s.type==="food"?"food":(s.type==="hotel"?"hotel":(s.icon==="✈️"||s.icon==="🛫"||s.icon==="🛬"?"flight":""));
+    const icon = L.divIcon({className:"", html:`<div class="numIcon ${cls}" style="width:26px;height:26px;font-size:13px">${idx+1}</div>`, iconSize:[26,26], iconAnchor:[13,13]});
+    L.marker(s.coords,{icon}).addTo(layerGroup)
+      .bindPopup(`<b>${idx+1}. ${s.name}</b><br>${s.t||""}${s.price?`<br>💴 ${s.price}`:""}${s.hours?`<br>🕐 ${s.hours}`:""}`)
+      .on("click",()=>highlightCard(idx));
+  });
+  
+  if(!isArch){
+    for(let i=0;i<pts.length-1;i++){
+      const a = pts[i], b = pts[i+1];
+      const lg = resolveLeg(a.s, b.s);
+      const style = (lg && lg.mode==="flight")
+        ? {color:"#7752d5", weight:3, dashArray:"6 8", opacity:.8}
+        : {color:"#d9a94c", weight:3, opacity:.85};
+      L.polyline([a.s.coords, b.s.coords], style).addTo(layerGroup);
+    }
+  }
+  if(pts.length > 1){
+    map.fitBounds(L.latLngBounds(pts.map(p=>p.s.coords)).pad(0.18));
+  } else if (pts.length === 1) {
+    map.flyTo(pts[0].s.coords, 10);
+  }
+}
+
+function focusStop(idx){
+  if(currentDay === "global") return;
+  const stops = currentDay==="arch" ? archivedList() : stopsForDay(currentDay);
+  const s = stops[idx];
+  if(s && s.coords){ map.flyTo(s.coords, Math.max(map.getZoom(),12), {duration:.6}); }
+  highlightCard(idx);
+}
+function highlightCard(idx){
+  document.querySelectorAll(".card").forEach(c=>c.classList.remove("focus"));
+  const el = document.getElementById("card"+idx);
+  if(el){ el.classList.add("focus"); el.scrollIntoView({behavior:"smooth", block:"nearest"}); }
+}
+
+/* ============ ADD / EDIT ACTIVITY ============ */
+const modal = document.getElementById("modal");
+let editCid = null, editBid = null;
+
+function initTimeSelects() {
+    let hOpts = '<option value="">--</option>';
+    for(let i=0; i<24; i++) hOpts += `<option value="${i.toString().padStart(2,'0')}">${i.toString().padStart(2,'0')}</option>`;
+    document.getElementById('fHour').innerHTML = hOpts;
+    document.getElementById('fMin').innerHTML = '<option value="">--</option><option value="00">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option>';
+}
+initTimeSelects();
+
+function setTimeSelects(timeStr) {
+    if(!timeStr || timeStr === "—") {
+        document.getElementById('fHour').value = "";
+        document.getElementById('fMin').value = "";
+        return;
+    }
+    const parts = timeStr.split(":");
+    if(parts.length === 2) {
+        document.getElementById('fHour').value = parts[0].trim();
+        const m = parseInt(parts[1].trim());
+        const snappedM = (Math.round(m / 15) * 15 % 60).toString().padStart(2, '0');
+        document.getElementById('fMin').value = snappedM;
+    }
+}
+
+function getTimeSelects() {
+    const h = document.getElementById('fHour').value;
+    const m = document.getElementById('fMin').value;
+    return (h && m) ? `${h}:${m}` : "";
+}
+
+function openModal(isEdit){
+  const sel = document.getElementById("fDay");
+  sel.innerHTML = DAYS.map((d,i)=>`<option value="${i}" ${i===currentDay?"selected":""}>第${i+1}天 ${d.date}</option>`).join("");
+  document.getElementById("mStatus").textContent = "";
+  document.querySelector(".mbox h3").textContent = isEdit ? "✎ 編輯活動" : "＋ 新增活動 / 景點";
+  document.getElementById("mSave").textContent = isEdit ? "儲存變更" : "查詢並加入";
+  document.getElementById("advFields").style.display = "";
+  document.getElementById("mReset").style.display = "none";
+  modal.classList.add("open");
+}
+function editBuiltin(bid){
+  let base=null, di=null;
+  DAYS.forEach((dd,i)=>dd.stops.forEach(s=>{ if(s.bid===bid){base=s;di=i;} }));
+  if(!base) return;
+  editBid = bid; editCid = null;
+  openModal(true);
+  document.querySelector(".mbox h3").textContent = "✎ 調整時間／日期：" + base.name;
+  document.getElementById("advFields").style.display = "none";
+  document.getElementById("mReset").style.display = overrides[bid] ? "inline-block" : "none";
+  const ov = overrides[bid]||{};
+  document.getElementById("fDay").value = (ov.day===undefined)?di:ov.day;
+  setTimeSelects(ov.t || base.t);
+}
+document.getElementById("mReset").onclick = ()=>{
+  if(editBid){ delete overrides[editBid]; saveOverrides(); }
+  editBid = null;
+  modal.classList.remove("open");
+  selectDay(currentDay);
+};
+function clearForm(){
+  setTimeSelects("");
+  ["fName","fUrl","fDur","fFee","fSees","fNote"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("fType").value = "sight";
+}
+function editCustom(cid){
+  let found=null, day=null;
+  for(const d in customStops){
+    const s=(customStops[d]||[]).find(x=>x.cid===cid);
+    if(s){found=s;day=+d;break}
+  }
+  if(!found) return;
+  editCid = cid; editBid = null;
+  openModal(true);
+  document.getElementById("fDay").value = day;
+  setTimeSelects(found.t);
+  document.getElementById("fName").value = found.name;
+  document.getElementById("fType").value = found.type||"sight";
+  document.getElementById("fUrl").value = found.url||"";
+  document.getElementById("fDur").value = found.dur||"";
+  document.getElementById("fFee").value = found.price||"";
+  document.getElementById("fSees").value = (found.sees||[]).join("\n");
+  document.getElementById("fNote").value = found.hours||"";
+}
+document.getElementById("mCancel").onclick = ()=>modal.classList.remove("open");
+modal.onclick = e=>{ if(e.target===modal) modal.classList.remove("open"); };
+
+document.getElementById("origBtn").onclick = () => document.getElementById("pdfModal").classList.add("open");
+document.getElementById("pdfClose").onclick = () => document.getElementById("pdfModal").classList.remove("open");
+document.getElementById("pdfModal").onclick = (e) => { if(e.target===document.getElementById("pdfModal")) document.getElementById("pdfModal").classList.remove("open"); };
+
+document.getElementById("mSave").onclick = async ()=>{
+  if(editBid){
+    const day = +document.getElementById("fDay").value;
+    const t = getTimeSelects();
+    let di = null;
+    DAYS.forEach((dd,i)=>dd.stops.forEach(s=>{ if(s.bid===editBid) di=i; }));
+    overrides[editBid] = {};
+    if(t) overrides[editBid].t = t;
+    if(day!==di) overrides[editBid].day = day;
+    if(!overrides[editBid].t && overrides[editBid].day===undefined) delete overrides[editBid];
+    saveOverrides();
+    modal.classList.remove("open");
+    editBid = null;
+    selectDay(day);
+    return;
+  }
+  const name = document.getElementById("fName").value.trim();
+  const day = +document.getElementById("fDay").value;
+  const time = getTimeSelects() || "—";
+  const type = document.getElementById("fType").value;
+  const url = document.getElementById("fUrl").value.trim();
+  const note = document.getElementById("fNote").value.trim();
+  const dur = document.getElementById("fDur").value.trim();
+  const fee = document.getElementById("fFee").value.trim();
+  const seesArr = document.getElementById("fSees").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const status = document.getElementById("mStatus");
+  if(!name){ status.textContent = "請輸入名稱"; return; }
+
+  let prev = null;
+  if(editCid){
+    for(const d in customStops){
+      const i = (customStops[d]||[]).findIndex(x=>x.cid===editCid);
+      if(i>-1){ prev = customStops[d][i]; customStops[d].splice(i,1); break; }
+    }
+  }
+
+  let coords = (prev && prev.name===name) ? prev.coords : null;
+  let wiki   = (prev && prev.name===name) ? prev.wiki   : null;
+  let imgUrl = (prev && prev.name===name) ? prev.imgUrl : null;
+  let desc   = (prev && prev.name===name && prev.desc) ? prev.desc : "";
+  if(coords){ status.textContent = "💾 儲存中…"; }
+  else { status.textContent = "🔍 正在查詢座標與資料…"; }
+  let autoHours="", autoFee="", autoUrl="", autoSees=null;
+  if(!coords){
+    const harvest = (r0)=>{
+      coords = [+r0.lat, +r0.lon];
+      const ex = r0.extratags || {};
+      if(ex.opening_hours) autoHours = ex.opening_hours;
+      if(ex.charge) autoFee = ex.charge;
+      else if(ex.fee==="yes") autoFee = "收費（金額請查官網）";
+      else if(ex.fee==="no") autoFee = "免費";
+      const w = ex.website || ex["contact:website"];
+      if(w) autoUrl = w;
+    };
+    try{
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&extratags=1&accept-language=zh&q=${encodeURIComponent(name)}`);
+      const j = await r.json();
+      if(j[0]) harvest(j[0]);
+    }catch(e){}
+    try{
+      const r = await fetch(`https://zh.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name)}`);
+      if(r.ok){
+        const j = await r.json();
+        if(j.extract){
+          desc = j.extract.slice(0,180);
+          const sents = j.extract.split(/[。！；]/).map(x=>x.trim()).filter(x=>x.length>=10).slice(0,3);
+          if(sents.length) autoSees = sents.map(x=>x+"。");
+        }
+        if(j.thumbnail) imgUrl = j.thumbnail.source;
+        wiki = name;
+      }
+    }catch(e){}
+    const got = [];
+    if(autoHours) got.push("營業時間");
+    if(autoFee) got.push("費用");
+    if(autoUrl) got.push("官網");
+    if(desc) got.push("簡介");
+    if(got.length) status.textContent = "✅ 已自動帶入：" + got.join("、") + "（可隨時用 ✎ 編輯修改）";
+  }
+
+  if(!coords){ status.textContent = "⚠️ 找不到座標，已加入清單但不顯示於地圖（可用「✎ 編輯」換更精確名稱重試）。"; }
+  const entry = {
+    cid: editCid || ("c"+Date.now()),
+    t:time, name, type, icon: type==="food"?"🍽️":(type==="hotel"?"🏨":"📍"),
+    coords, wiki, imgUrl, desc: desc || "", url: url || autoUrl || "", hours: note || autoHours || "", price: fee || autoFee || "", dur, sees: seesArr.length ? seesArr : (autoSees && autoSees.length ? autoSees : undefined)
+  };
+  if(!customStops[day]) customStops[day] = [];
+  customStops[day].push(entry);
+  saveCustom();
+  const hadCoords = !!coords;
+  setTimeout(()=>{
+    modal.classList.remove("open");
+    clearForm(); editCid = null;
+    selectDay(day);
+  }, hadCoords?300:1600);
+};
+
+/* ============ EXPORT / IMPORT ============ */
+document.getElementById("expBtn").onclick = ()=>{
+  const blob = new Blob([JSON.stringify({app:"cx2025", v:1, custom:customStops, overrides}, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cx-customizations.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+document.getElementById("impBtn").onclick = ()=>document.getElementById("impFile").click();
+document.getElementById("impFile").onchange = (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const j = JSON.parse(reader.result);
+      const data = j.custom || j;
+      if(typeof data !== "object") throw 0;
+      for(const d in data){
+        if(!Array.isArray(data[d])) continue;
+        if(!customStops[d]) customStops[d] = [];
+        data[d].forEach(s=>{
+          if(!s || !s.name) return;
+          customStops[d] = customStops[d].filter(x=>x.cid!==s.cid);
+          customStops[d].push(s);
+        });
+      }
+      if(j.overrides && typeof j.overrides==="object"){ Object.assign(overrides, j.overrides); saveOverrides(); }
+      saveCustom(); selectDay(currentDay);
+      alert("匯入成功！自訂活動與時間/封存調整已合併。");
+    }catch(err){ alert("匯入失敗：檔案格式不正確。請選擇先前由本應用匯出的 JSON 檔。"); }
+    e.target.value = "";
+  };
+  reader.readAsText(f);
+};
+
+/* ============ THEME ============ */
+function applyTheme(){
+  document.body.classList.toggle("light", theme==="light");
+  document.getElementById("themeBtn").textContent = theme==="light" ? "🌙 夜間模式" : "☀️ 日間模式";
+  try{ localStorage.setItem("cx2025_theme", theme); }catch(e){}
+}
+document.getElementById("themeBtn").onclick = ()=>{
+  theme = (theme==="light") ? "dark" : "light";
+  applyTheme();
+};
+
+function removeCustom(cid){
+  for(const d in customStops){ customStops[d] = customStops[d].filter(s=>s.cid!==cid); }
+  saveCustom(); selectDay(currentDay);
+}
+
+/* ============ CLOUD SYNC: auto-load cx-customizations.json (e.g., on GitHub Pages) ============ */
+(async function loadShared(){
+  try{
+    const r = await fetch("cx-customizations.json?t="+Date.now(), {cache:"no-store"});
+    if(!r.ok) return;
+    const j = await r.json();
+    let changed = false;
+    const data = j.custom || {};
+    for(const d in data){
+      if(!Array.isArray(data[d])) continue;
+      if(!customStops[d]) customStops[d] = [];
+      data[d].forEach(s=>{
+        if(!s || !s.name) return;
+        customStops[d] = customStops[d].filter(x=>x.cid!==s.cid);
+        customStops[d].push(s);
+        changed = true;
+      });
+    }
+    if(j.overrides && typeof j.overrides==="object" && Object.keys(j.overrides).length){
+      Object.assign(overrides, j.overrides);
+      changed = true;
+    }
+    if(changed){
+      saveCustom(); saveOverrides();
+      buildTabs(); selectDay(currentDay);
+      const tag = document.createElement("div");
+      tag.textContent = "☁ 已載入 GitHub 共用自訂資料";
+      tag.style.cssText = "position:fixed;bottom:16px;right:16px;background:var(--panel);border:1px solid var(--green);color:var(--green);padding:8px 14px;border-radius:10px;font-size:.8rem;z-index:4000;box-shadow:var(--shadow)";
+      document.body.appendChild(tag);
+      setTimeout(()=>tag.remove(), 4000);
+    }
+  }catch(e){ /* offline or file missing — silently skip */ }
+})();
+
+/* ============ INIT ============ */
+initMap();
+applyTheme();
+selectDay("global"); // Start with Global View by default
+</script>
+</body>
+</html>
